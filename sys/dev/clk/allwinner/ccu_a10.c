@@ -125,7 +125,10 @@ static struct aw_ccung_gate a10_ccu_gates[] = {
 	CCU_GATE(CLK_AHB_SPI1, "ahb-spi1", "ahb", 0x60, 21)
 	CCU_GATE(CLK_AHB_SPI2, "ahb-spi2", "ahb", 0x60, 22)
 	CCU_GATE(CLK_AHB_SPI3, "ahb-spi3", "ahb", 0x60, 23)
+	CCU_GATE(CLK_AHB_PATA, "ahb-pata", "ahb", 0x60, 24)
 	CCU_GATE(CLK_AHB_SATA, "ahb-sata", "ahb", 0x60, 25)
+	CCU_GATE(CLK_AHB_GPS, "ahb-gps", "ahb", 0x60, 26)
+	CCU_GATE(CLK_AHB_HSTIMER, "ahb-hstimer", "ahb", 0x60, 28)
 
 	CCU_GATE(CLK_AHB_VE, "ahb-ve", "ahb", 0x64, 0)
 	CCU_GATE(CLK_AHB_TVD, "ahb-tvd", "ahb", 0x64, 1)
@@ -192,8 +195,13 @@ static struct aw_ccung_gate a10_ccu_gates[] = {
 	CCU_GATE(CLK_DRAM_DE_BE1, "dram-de_be1", "pll_ddr", 0x100, 27)
 	CCU_GATE(CLK_DRAM_MP, "dram-de_mp", "pll_ddr", 0x100, 28)
 	CCU_GATE(CLK_DRAM_ACE, "dram-ace", "pll_ddr", 0x100, 29)
+
+	CCU_GATE(CLK_CODEC, "codec", "pll_audio", 0x140, 31)
+	CCU_GATE(CLK_AVS, "avs", "hosc", 0x144, 31)
+	CCU_GATE(CLK_HDMI1_SLOW, "hdmi1_slow", "hosc", 0x178, 31)
 };
 
+/* PLL1 - CORE */
 static const char *pll_parents[] = {"osc24M"};
 NKMP_CLK(pll_core_clk,
     CLK_PLL_CORE,				/* id */
@@ -207,6 +215,23 @@ NKMP_CLK(pll_core_clk,
     0, 0,					/* lock */
     AW_CLK_HAS_GATE);				/* flags */
 
+/* PLL2 - AUDIO */
+NKMP_CLK(pll_audio_clk,
+    0,						/* id */
+    "pll_audio", pll_parents,			/* name, parents */
+    0x08,					/* offset */
+    8, 7, 0, AW_CLK_FACTOR_ZERO_BASED |		/* n factor */
+    AW_CLK_FACTOR_ZERO_IS_ONE,
+    0, 0, 1, AW_CLK_FACTOR_FIXED,		/* k factor (fake) */
+    0, 5, 0, AW_CLK_FACTOR_ZERO_BASED |		/* m factor */
+    AW_CLK_FACTOR_ZERO_IS_ONE,
+    26, 4, 0, AW_CLK_FACTOR_ZERO_BASED |	/* p factor */
+    AW_CLK_FACTOR_ZERO_IS_ONE,
+    31,						/* gate */
+    0, 0,					/* lock */
+    AW_CLK_HAS_GATE);				/* flags */
+
+/* PLL3 - VIDEO 0 */
 FRAC_CLK(pll_video0_clk,
     CLK_PLL_VIDEO0,				/* id */
     "pll_video0", pll_parents,			/* name, parents */
@@ -227,6 +252,7 @@ FIXED_CLK(pll_video0_2x_clk,
     1,						/* div */
     0);						/* flags */
 
+/* PLL7 - VIDEO 1 */
 FRAC_CLK(pll_video1_clk,
     CLK_PLL_VIDEO1,				/* id */
     "pll_video1", pll_parents,			/* name, parents */
@@ -295,6 +321,7 @@ NM_CLK(apb1_clk,
     0,						/* gate */
     AW_CLK_HAS_MUX);				/* flags */
 
+/* PLL5 - DDR */
 NKMP_CLK(pll_ddr_other_clk,
     CLK_PLL_DDR_OTHER,				/* id */
     "pll_ddr_other", pll_parents,		/* name, parents */
@@ -318,6 +345,7 @@ NKMP_CLK(pll_ddr_clk,
     0, 0,					/* lock */
     AW_CLK_HAS_GATE);				/* flags */
 
+/* PLL6 - NC */
 NKMP_CLK(pll6_clk,
     CLK_PLL6,					/* id */
     "pll6", pll_parents,			/* name, parents */
@@ -525,6 +553,7 @@ NM_CLK(spi3_clk,
 
 static struct aw_ccung_clk a10_ccu_clks[] = {
 	{ .type = AW_CLK_NKMP, .clk.nkmp = &pll_core_clk},
+	{ .type = AW_CLK_NKMP, .clk.nkmp = &pll_audio_clk},
 	{ .type = AW_CLK_NKMP, .clk.nkmp = &pll_ddr_other_clk},
 	{ .type = AW_CLK_NKMP, .clk.nkmp = &pll_ddr_clk},
 	{ .type = AW_CLK_NKMP, .clk.nkmp = &pll6_clk},
