@@ -452,26 +452,31 @@ dwc_reset_deassert(struct dwc_softc *sc)
 {
 	int rv;
 
-	/* Required reset */
 	rv = hwreset_get_by_ofw_name(sc->dev, 0, "stmmaceth", &sc->rst_stmmaceth);
-	if (rv != 0) {
+	if (rv != 0 && rv != ENOENT) {
 		device_printf(sc->dev, "Cannot get GMAC reset\n");
 		return (ENXIO);
 	}
-	rv = hwreset_deassert(sc->rst_stmmaceth);
-	if (rv != 0) {
-		device_printf(sc->dev, "could not de-assert GMAC reset\n");
-		return (rv);
+	if (sc->rst_stmmaceth != NULL) {
+		rv = hwreset_deassert(sc->rst_stmmaceth);
+		if (rv != 0) {
+			device_printf(sc->dev,
+			    "could not de-assert GMAC reset\n");
+			return (rv);
+		}
 	}
 
-	/* Optional reset */
 	rv = hwreset_get_by_ofw_name(sc->dev, 0, "ahb", &sc->rst_ahb);
-	if (rv != 0)
-		return (0);
-	rv = hwreset_deassert(sc->rst_ahb);
-	if (rv != 0) {
-		device_printf(sc->dev, "could not de-assert AHB reset\n");
-		return (rv);
+	if (rv != 0 && rv != ENOENT) {
+		device_printf(sc->dev, "Cannot get AHB reset\n");
+		return (ENXIO);
+	}
+	if (sc->rst_ahb != NULL) {
+		rv = hwreset_deassert(sc->rst_ahb);
+		if (rv != 0) {
+			device_printf(sc->dev, "could not de-assert AHB reset\n");
+			return (rv);
+		}
 	}
 
 	return (0);
