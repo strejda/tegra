@@ -119,6 +119,11 @@ a20_if_dwc_init(device_t dev)
 		}
 	}
 
+	error = clk_enable(clk_tx);
+	if (error != 0) {
+		device_printf(dev, "could not enable tx clk\n");
+		return (error);
+	}
 	return (0);
 }
 
