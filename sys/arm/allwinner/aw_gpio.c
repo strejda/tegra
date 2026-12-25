@@ -755,7 +755,7 @@ static int
 aw_gpio_pin_get_locked(struct aw_gpio_softc *sc,uint32_t pin,
     unsigned int *val)
 {
-	uint32_t bank, reg_data;
+	uint32_t bank, pinoff, reg_data;
 	int32_t func;
 	int err;
 
@@ -772,10 +772,10 @@ aw_gpio_pin_get_locked(struct aw_gpio_softc *sc,uint32_t pin,
 	}
 
 	bank = sc->conf->padconf->pins[pin].port;
-	pin = sc->conf->padconf->pins[pin].pin;
+	pinoff = sc->conf->padconf->pins[pin].pin;
 
 	reg_data = AW_GPIO_READ(sc, AW_GPIO_GP_DAT(sc, bank));
-	*val = (reg_data & (1 << pin)) ? 1 : 0;
+	*val = (reg_data & (1 << pinoff)) ? 1 : 0;
 
 	if (func == sc->conf->padconf->pins[pin].eint_func)
 		(void)aw_gpio_set_function(sc, pin, func);
