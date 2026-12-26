@@ -265,12 +265,12 @@ aw_clk_nkmp_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 	}
 
 	if ((best < *fout) &&
-	  ((flags & CLK_SET_ROUND_DOWN) != 0)) {
+	  ((flags & CLK_SET_ROUND_DOWN) == 0)) {
 		*stop = 1;
 		return (ERANGE);
 	}
 	if ((best > *fout) &&
-	  ((flags & CLK_SET_ROUND_UP) != 0)) {
+	  ((flags & CLK_SET_ROUND_UP) == 0)) {
 		*stop = 1;
 		return (ERANGE);
 	}
