@@ -226,6 +226,17 @@ aw_clk_factor_get_value(struct aw_clk_factor *factor, uint32_t raw)
 	return (val);
 }
 
+static inline void
+aw_clk_factor_apply(uint32_t *reg, struct aw_clk_factor *factor,
+    uint32_t value)
+{
+
+	if ((factor->flags & AW_CLK_FACTOR_FIXED) != 0)
+		return;
+	*reg &= ~factor->mask;
+	*reg |= aw_clk_factor_get_value(factor, value) << factor->shift;
+}
+
 #define	CCU_RESET(idx, o, s)	\
 	[idx] = {		\
 		.offset = o,	\

@@ -147,7 +147,6 @@ aw_clk_mipi_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 	struct aw_clk_mipi_sc *sc;
 	uint64_t best = 0;
 	uint32_t best_k, best_m, best_n;
-	uint32_t k, m, n;
 	uint32_t val;
 
 	sc = clknode_get_softc(clk);
@@ -173,15 +172,9 @@ aw_clk_mipi_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 	val &= ~(1 << sc->gate_shift);
 	WRITE4(clk, sc->offset, val);
 
-	k = aw_clk_factor_get_value(&sc->k, best_k);
-	n = aw_clk_factor_get_value(&sc->n, best_n);
-	m = aw_clk_factor_get_value(&sc->m, best_m);
-	val &= ~sc->k.mask;
-	val &= ~sc->m.mask;
-	val &= ~sc->n.mask;
-	val |= k << sc->k.shift;
-	val |= m << sc->m.shift;
-	val |= n << sc->n.shift;
+	aw_clk_factor_apply(&val, &sc->k, best_k);
+	aw_clk_factor_apply(&val, &sc->n, best_n);
+	aw_clk_factor_apply(&val, &sc->m, best_m);
 
 	/* Write the clock changes */
 	WRITE4(clk, sc->offset, val);

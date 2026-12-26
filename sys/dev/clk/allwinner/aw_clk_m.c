@@ -165,7 +165,7 @@ aw_clk_m_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 	struct aw_clk_m_sc *sc;
 	struct clknode *p_clk;
 	uint64_t cur, best;
-	uint32_t val, m, best_m;
+	uint32_t val, best_m;
 
 	sc = clknode_get_softc(clk);
 
@@ -207,9 +207,7 @@ aw_clk_m_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 	DEVICE_LOCK(clk);
 	READ4(clk, sc->offset, &val);
 
-	m = aw_clk_factor_get_value(&sc->m, best_m);
-	val &= ~sc->m.mask;
-	val |= m << sc->m.shift;
+	aw_clk_factor_apply(&val, &sc->m, best_m);
 
 	WRITE4(clk, sc->offset, val);
 	DEVICE_UNLOCK(clk);

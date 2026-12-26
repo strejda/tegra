@@ -204,36 +204,30 @@ aw_clk_nkmp_set_freq_scale(struct clknode *clk, struct aw_clk_nkmp_sc *sc,
 	p = aw_clk_get_factor(val, &sc->p);
 
 	if (p < factor_p) {
-		val &= ~sc->p.mask;
-		val |= aw_clk_factor_get_value(&sc->p, factor_p) << sc->p.shift;
+		aw_clk_factor_apply(&val, &sc->p, factor_p);
 		WRITE4(clk, sc->offset, val);
 		DELAY(2000);
 	}
 
 	if (m < factor_m) {
-		val &= ~sc->m.mask;
-		val |= aw_clk_factor_get_value(&sc->m, factor_m) << sc->m.shift;
+		aw_clk_factor_apply(&val, &sc->m, factor_m);
 		WRITE4(clk, sc->offset, val);
 		DELAY(2000);
 	}
 
-	val &= ~sc->n.mask;
-	val &= ~sc->k.mask;
-	val |= aw_clk_factor_get_value(&sc->n, factor_n) << sc->n.shift;
-	val |= aw_clk_factor_get_value(&sc->k, factor_k) << sc->k.shift;
+	aw_clk_factor_apply(&val, &sc->n, factor_n);
+	aw_clk_factor_apply(&val, &sc->k, factor_k);
 	WRITE4(clk, sc->offset, val);
 	DELAY(2000);
 
 	if (m > factor_m) {
-		val &= ~sc->m.mask;
-		val |= aw_clk_factor_get_value(&sc->m, factor_m) << sc->m.shift;
+		aw_clk_factor_apply(&val, &sc->m, factor_m);
 		WRITE4(clk, sc->offset, val);
 		DELAY(2000);
 	}
 
 	if (p > factor_p) {
-		val &= ~sc->p.mask;
-		val |= aw_clk_factor_get_value(&sc->p, factor_p) << sc->p.shift;
+		aw_clk_factor_apply(&val, &sc->p, factor_p);
 		WRITE4(clk, sc->offset, val);
 		DELAY(2000);
 	}
@@ -281,14 +275,10 @@ aw_clk_nkmp_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 	else {
 		DEVICE_LOCK(clk);
 		READ4(clk, sc->offset, &val);
-		val &= ~sc->n.mask;
-		val &= ~sc->k.mask;
-		val &= ~sc->m.mask;
-		val &= ~sc->p.mask;
-		val |= aw_clk_factor_get_value(&sc->n, best_n) << sc->n.shift;
-		val |= aw_clk_factor_get_value(&sc->k, best_k) << sc->k.shift;
-		val |= aw_clk_factor_get_value(&sc->m, best_m) << sc->m.shift;
-		val |= aw_clk_factor_get_value(&sc->p, best_p) << sc->p.shift;
+		aw_clk_factor_apply(&val, &sc->n, best_n);
+		aw_clk_factor_apply(&val, &sc->k, best_k);
+		aw_clk_factor_apply(&val, &sc->m, best_m);
+		aw_clk_factor_apply(&val, &sc->p, best_p);
 		WRITE4(clk, sc->offset, val);
 		DELAY(2000);
 		DEVICE_UNLOCK(clk);

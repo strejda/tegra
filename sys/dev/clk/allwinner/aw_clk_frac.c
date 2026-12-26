@@ -277,12 +277,8 @@ aw_clk_frac_set_freq(struct clknode *clk, uint64_t fparent, uint64_t *fout,
 			val |= sc->frac.freq_sel;
 	} else {
 		val |= sc->frac.mode_sel; /* Select integer mode */
-		n = aw_clk_factor_get_value(&sc->n, best_n);
-		m = aw_clk_factor_get_value(&sc->m, best_m);
-		val &= ~sc->n.mask;
-		val &= ~sc->m.mask;
-		val |= n << sc->n.shift;
-		val |= m << sc->m.shift;
+		aw_clk_factor_apply(&val, &sc->n, best_n);
+		aw_clk_factor_apply(&val, &sc->m, best_m);
 	}
 
 	/* Write the clock changes */
