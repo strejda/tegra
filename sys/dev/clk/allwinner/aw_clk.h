@@ -178,6 +178,8 @@ aw_clk_factor_get_max(struct aw_clk_factor *factor)
 		max = 1 << ((1 << factor->width) - 1);
 	else {
 		max = (1 << factor->width);
+		if ((factor->flags & AW_CLK_FACTOR_ZERO_BASED) != 0)
+			max--;
 	}
 
 	return (max);
@@ -191,6 +193,8 @@ aw_clk_factor_get_min(struct aw_clk_factor *factor)
 	if (factor->flags &
 	    (AW_CLK_FACTOR_FIXED | AW_CLK_FACTOR_SEARCH_VALUE))
 		min = factor->value;
+	else if (factor->flags & AW_CLK_FACTOR_ZERO_IS_ONE)
+		min = 1;
 	else if (factor->flags & AW_CLK_FACTOR_ZERO_BASED)
 		min = 0;
 	else if (factor->flags & AW_CLK_FACTOR_MIN_VALUE)
