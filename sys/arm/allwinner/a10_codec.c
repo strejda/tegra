@@ -201,6 +201,10 @@ static struct resource_spec a10codec_spec[] = {
 #define	 A10_VMICEN			(1U << 27)
 #define	 A10_ADCG_SHIFT			20
 #define	 A10_ADCG_MASK			(7U << A10_ADCG_SHIFT)
+#define	 A10_PREG1_SHIFT		25
+#define	 A10_PREG1_MASK			(3U << A10_PREG1_SHIFT)
+#define	 A10_PREG2_SHIFT		23
+#define	 A10_PREG2_MASK			(3U << A10_PREG2_SHIFT)
 #define	 A10_ADCIS_SHIFT		17
 #define	 A10_ADCIS_MASK			(7U << A10_ADCIS_SHIFT)
 #define	  A10_ADC_IS_LINEIN			0
@@ -216,6 +220,11 @@ static struct resource_spec a10codec_spec[] = {
 #define	 A10_LNPREG_MASK		(7U << A10_LNPREG_SHIFT)
 #define	 A10_PA_EN			(1U << 4)
 #define	 A10_DDE			(1U << 3)
+#define	A20_MIC_PHONE_CAL	0x3c
+#define	 A20_PREG1_SHIFT		29
+#define	 A20_PREG1_MASK			(7U << A20_PREG1_SHIFT)
+#define	 A20_PREG2_SHIFT		26
+#define	 A20_PREG2_MASK			(7U << A20_PREG2_SHIFT)
 
 static int
 a10_mixer_init(struct snd_mixer *m)
@@ -223,7 +232,8 @@ a10_mixer_init(struct snd_mixer *m)
 	struct a10codec_info *sc = mix_getdevinfo(m);
 	uint32_t val;
 
-	mix_setdevs(m, SOUND_MASK_VOLUME | SOUND_MASK_LINE | SOUND_MASK_RECLEV);
+	mix_setdevs(m, SOUND_MASK_VOLUME | SOUND_MASK_LINE | SOUND_MASK_RECLEV |
+	    SOUND_MASK_MIC | SOUND_MASK_LINE1);
 	mix_setrecdevs(m, SOUND_MASK_LINE | SOUND_MASK_LINE1 | SOUND_MASK_MIC);
 
 	/* Unmute input source to PA */
@@ -258,15 +268,43 @@ a10_mixer_set(struct snd_mixer *m, unsigned dev, unsigned left,
 {
 	struct a10codec_info *sc = mix_getdevinfo(m);
 	uint32_t val;
-	unsigned nvol, max;
+	unsigned nvol, max, reg, mask, shift;
 
-	max = a10_mixers[dev].mask >> a10_mixers[dev].shift;
+	reg = a10_mixers[dev].reg;
+	mask = a10_mixers[dev].mask;
+	shift = a10_mixers[dev].shift;
+	if (dev == SOUND_MIXER_MIC || dev == SOUND_MIXER_LINE1) {
+		if (ofw_bus_is_compatible(sc->dev,
+		    "allwinner,sun7i-a20-codec")) {
+			reg = A20_MIC_PHONE_CAL;
+			if (dev == SOUND_MIXER_MIC) {
+				mask = A20_PREG1_MASK;
+				shift = A20_PREG1_SHIFT;
+			} else {
+				mask = A20_PREG2_MASK;
+				shift = A20_PREG2_SHIFT;
+			}
+		} else {
+			reg = A10_ADC_ACTL;
+			if (dev == SOUND_MIXER_MIC) {
+				mask = A10_PREG1_MASK;
+				shift = A10_PREG1_SHIFT;
+			} else {
+				mask = A10_PREG2_MASK;
+				shift = A10_PREG2_SHIFT;
+			}
+		}
+	}
+	if (mask == 0)
+		return (left | (right << 8));
+
+	max = mask >> shift;
 	nvol = (left * max) / 100;
 
-	val = CODEC_READ(sc, a10_mixers[dev].reg);
-	val &= ~a10_mixers[dev].mask;
-	val |= (nvol << a10_mixers[dev].shift);
-	CODEC_WRITE(sc, a10_mixers[dev].reg, val);
+	val = CODEC_READ(sc, reg);
+	val &= ~mask;
+	val |= (nvol << shift);
+	CODEC_WRITE(sc, reg, val);
 
 	left = right = (left * 100) / max;
 	return (left | (right << 8));
